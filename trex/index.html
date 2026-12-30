@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>티라노와 마주치기</title>
+<meta name="claude:search" content="안개 낀 숲에서 실물 크기의 티라노사우루스를 1인칭으로 만나는 3D 데모. 걸어 다니며 구경하고, 포효시키거나 추격시킬 수 있다. WebGPU와 Three.js로 만든 공룡 게임의 첫 예시.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#59654f;color:#f4efdf;font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#view,#view canvas{position:fixed;inset:0;display:block;touch-action:none;outline:0}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#7a0c0600 25%,#7a0c06d9 100%)}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(20px,5vw,64px);background:linear-gradient(0deg,#12160ef0 0,#12160ea6 38%,#12160e00 72%)}
+h1{font:400 clamp(38px,7vw,68px)/1.05 "Do Hyeon","IBM Plex Sans KR",sans-serif;margin:0;text-wrap:balance}
+#intro p{margin:0;max-width:34em}
+.touch{display:none}
+@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+button{font:600 16px/1 "IBM Plex Sans KR",system-ui,sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:6px;color:#f4efdf;background:#12160ebf;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
+#start{position:relative;overflow:hidden;background:#b8401f;min-height:54px;min-width:230px;font-size:18px}
+#start:hover:enabled{background:#cf4d28}
+#start:disabled{background:#3b4232;cursor:progress}
+#bar{position:fixed;left:0;bottom:0;height:5px;width:0;background:#e2602f;transition:width .2s}
+.ready #bar{display:none}
+#hud{position:fixed;left:0;right:0;bottom:0;padding:16px;display:none;justify-content:center;gap:10px;pointer-events:none}
+#hud button{pointer-events:auto}
+#hud button:hover{background:#12160e}
+#chase[aria-pressed=true]{background:#b8401f}
+kbd{font:inherit;opacity:.7;margin-right:8px}
+@media(pointer:coarse){kbd{display:none}#hud{justify-content:flex-end}}
+#fps{position:fixed;top:12px;left:14px;font-size:13px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+#dot{position:fixed;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#f4efdfb0;display:none;pointer-events:none}
+#caught{position:fixed;inset:0;display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;font:400 clamp(38px,8vw,72px)/1.1 "Do Hyeon",sans-serif;text-shadow:0 2px 16px #000}
+#caught.on{opacity:1}
+#stick{position:fixed;width:104px;height:104px;margin:-52px;border-radius:50%;border:2px solid #f4efdf80;opacity:0;pointer-events:none;display:grid;place-items:center}
+#stick i{width:44px;height:44px;border-radius:50%;background:#f4efdf90}
+.playing #intro{display:none}.playing #hud{display:flex}.playing #dot{display:block}
+</style>
+<script type="importmap">{"imports":{
+"three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+"three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="hurt"></div>
+<div id="fps"></div>
+<div id="dot"></div>
+<div id="stick"><i></i></div>
+<div id="caught">물렸다!</div>
+<section id="intro">
+<h1>티라노와 마주치기</h1>
+<p id="note"><span class="mouse">WASD로 걷고 Shift로 달려요. 마우스로 둘러보고, Esc를 누르면 커서가 돌아와요.</span><span class="touch">왼쪽 화면을 밀어 걷고, 오른쪽 화면을 밀어 둘러봐요. 소리를 켜면 더 무서워요.</span></p>
+<button id="start" disabled>티라노를 빚는 중…</button>
+</section>
+<div id="hud"><button id="roar"><kbd>R</kbd><span>포효</span></button><button id="chase" aria-pressed="false"><kbd>F</kbd><span>추격시키기</span></button></div>
+<div id="bar"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
