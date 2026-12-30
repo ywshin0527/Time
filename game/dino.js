@@ -32,22 +32,27 @@ function material(sp) {
   const tint = uniform(new THREE.Color(1, 1, 1)).onObjectUpdate(({ object }) => object.userData.tint), flash = uniform(0).onObjectUpdate(({ object }) => object.userData.fx.x), glow = uniform(0).onObjectUpdate(({ object }) => object.userData.fx.y);
   const bake = attribute('bake', 'vec3'), kind = attribute('kind', 'float'), isHorn = smoothstep(0.4, 0.6, kind).mul(smoothstep(1.6, 1.4, kind)), isEye = smoothstep(1.4, 1.6, kind), soft = isHorn.add(isEye).oneMinus();
   const ao = mix(float(1), bake.x, soft), mouth = smoothstep(0.25, 0.75, bake.y).mul(soft), headA = bake.z.mul(soft);
-  const fine = triplanar(scales, rest, rn, q.scale), big = triplanar(scales, rest.add(0.37), rn, q.scale * 0.33), r1 = rest.div(u);
-  const n1 = mx_noise_float(r1.mul(1.3)), n2 = mx_noise_float(r1.mul(vec3(5, 2.2, 3))), up = rn.y.add(n1.mul(0.35)).add(n2.mul(0.15));
-  const stripe = smoothstep(0.1, 0.75, sin(rest.x.mul(q.freq).add(n1.mul(3.4)).add(r1.y.mul(1.6))).mul(0.6).add(n2.mul(0.7))).mul(smoothstep(-0.55, 0.35, up)).mul(headA.mul(-0.55).add(1));
-  let c = mix(V(q.belly), V(q.back), smoothstep(-0.35, 0.7, up)); c = mix(c, V(q.stripe), stripe.mul(0.85)); c = mix(c, V(q.face), headA.mul(smoothstep(0.1, 0.9, rn.y.add(n2.mul(0.5)))).mul(0.7));
-  c = c.mul(tint).mul(mix(0.55, 1.4, fine.w)).mul(mix(0.8, 1.12, big.w)).mul(mix(0.3, 1.1, smoothstep(0.02, 0.55, fine.z))).mul(headA.mul(-0.3).add(1));
-  if (sp.type !== 'flyer') c = mix(c, vec3(0.1, 0.075, 0.05), smoothstep(0.7 * u, 0, rest.y.add(n2.mul(0.25 * u))).mul(0.65));
+  const fine = triplanar(scales, rest, rn, q.scale), big = triplanar(scales, rest.add(0.37), rn, q.scale * 0.3), r1 = rest.div(u);
+  const n1 = mx_noise_float(r1.mul(1.3)), n2 = mx_noise_float(r1.mul(vec3(5, 2.2, 3))), n3 = mx_noise_float(r1.mul(11)), up = rn.y.add(n1.mul(0.3)).add(n2.mul(0.12));
+  // 배는 밝고 등은 어둡다. 무늬 가장자리는 밝게, 군데군데 얼룩
+  const raw = sin(rest.x.mul(q.freq).add(n1.mul(3.4)).add(r1.y.mul(1.6))).mul(0.6).add(n2.mul(0.65)).add(n3.mul(0.16)), where = smoothstep(-0.5, 0.35, up).mul(headA.mul(-0.55).add(1)), stripe = smoothstep(0.16, 0.5, raw).mul(where), halo = smoothstep(-0.12, 0.2, raw).mul(stripe.oneMinus()).mul(where);
+  let c = mix(V(q.belly), V(q.flank), smoothstep(-0.55, 0.0, up)); c = mix(c, V(q.back), smoothstep(0.05, 0.8, up)); c = mix(c, V(q.flank).mul(1.45), halo.mul(0.3)); c = mix(c, V(q.stripe), stripe.mul(0.88));
+  c = c.mul(mix(1, 0.8, smoothstep(0.0, 0.5, n3.add(n2.mul(0.4))).mul(where))).mul(mix(1, 1.22, smoothstep(0.1, 0.5, n1)));
+  c = mix(c, V(q.face), headA.mul(smoothstep(-0.1, 0.8, rn.y.add(n2.mul(0.6)))).mul(0.72));
+  // 큰 비늘은 하나하나 밝기가 다르고, 비늘 사이는 어둡다
+  const knob = smoothstep(0.72, 0.9, big.w).mul(smoothstep(0.35, 0.8, big.z));
+  c = c.mul(tint).mul(mix(0.72, 1.26, fine.w)).mul(mix(0.88, 1.12, big.w)).mul(mix(0.34, 1.08, smoothstep(0.02, 0.5, fine.z))).mul(mix(0.7, 1.05, smoothstep(0.0, 0.42, big.z))).mul(knob.mul(0.22).add(1));
+  if (sp.type !== 'flyer') c = mix(c, vec3(0.12, 0.088, 0.058), smoothstep(0.75 * u, 0, rest.y.add(n2.mul(0.3 * u))).mul(0.6));
   c = mix(c, mix(vec3(0.2, 0.035, 0.032), vec3(0.42, 0.13, 0.115), n2.mul(0.5).add(0.5)), mouth);
   const horn = mix(mix(vec3(0.27, 0.17, 0.075), vec3(0.62, 0.53, 0.38), smoothstep(0.05, 0.6, bake.x)), vec3(0.05, 0.04, 0.032), bake.y.mul(smoothstep(0.55, 0.45, bake.y).mul(0.0).add(1)).mul(0.9)).mul(mx_noise_float(rest.mul(vec3(30, 12, 30))).mul(0.14).add(1));
   const er = bake.xy.length(), slit = smoothstep(0.045, 0.1, abs(bake.x).add(pow(abs(bake.y), 2).mul(0.22))), iris = mix(mix(V(q.eye), V(q.eye).mul(0.35), smoothstep(0.12, 0.6, er)), vec3(0.02, 0.012, 0.008), smoothstep(0.55, 0.72, er)).mul(slit);
   c = c.mul(mix(0.35, 1, ao)); c = mix(mix(c, horn, isHorn), iris, isEye);
   m.colorNode = mix(c, vec3(0.9, 0.12, 0.05), flash.mul(0.45)); m.aoNode = ao;
-  m.roughnessNode = mix(mix(mix(mix(0.78, 0.52, fine.z), float(0.28), mouth), float(0.35), isHorn), float(0.07), isEye);
+  m.roughnessNode = mix(mix(mix(mix(0.8, 0.44, fine.z.mul(0.6).add(big.z.mul(0.4))).add(n3.mul(0.08)), float(0.22), mouth), float(0.35), isHorn), float(0.07), isEye);
   m.clearcoatNode = mouth.mul(0.6).add(isEye); m.clearcoatRoughnessNode = float(0.1);
   m.emissiveNode = iris.mul(isEye).mul(glow.mul(3).add(0.12)).add(tint.mul(tint).mul(flash.mul(0.05)));
-  const fold = pow(abs(sin(r1.x.mul(17).add(r1.y.mul(9)).add(n1.mul(5)).add(n2.mul(1.5)))), 0.6), dry = mouth.oneMinus().mul(soft), k = 1 / q.scale;
-  m.normalNode = bumpFromGradient(fine.xy3.mul(0.066 * k).add(big.xy3.mul(0.1 * k)).mul(dry), rest, fold.mul(0.0025 * u).mul(headA.oneMinus()).mul(dry));
+  const fold = pow(abs(sin(r1.x.mul(15).add(r1.y.mul(8)).add(n1.mul(6)).add(n2.mul(2.2)))), 0.55).mul(smoothstep(-0.3, 0.3, n1.add(n2.mul(0.5))).mul(0.8).add(0.2)).add(n3.mul(0.35)), dry = mouth.oneMinus().mul(soft), k = 1 / q.scale;
+  m.normalNode = bumpFromGradient(fine.xy3.mul(0.085 * k).add(big.xy3.mul(0.23 * k)).mul(dry), rest, fold.mul(0.0062 * u).mul(headA.mul(-0.6).add(1)).mul(dry));
   return m;
 }
 

@@ -82,7 +82,7 @@ export function sculpt(sp, lod) {
     const d = Math.max(-0.015 * u, Math.min(0.015 * u, f(0, 0, 0))); x -= nx * d; y -= ny * d; z -= nz * d;
     out.pos[i * 3] = x; out.pos[i * 3 + 1] = y; out.pos[i * 3 + 2] = z; nor.push(nx, ny, nz);
     let occ = 0; for (const [s, k] of [[0.05 * u, 0.4], [0.14 * u, 0.35], [0.3 * u, 0.35]]) occ += k * Math.max(0, 1 - f(nx * s, ny * s, nz * s) / s);
-    bake.push(Math.pow(Math.max(0.08, 1 - occ), 1.1), sp.mouth ? sp.mouth(x, y, z, nx, ny) : 0, Math.min(1, Math.max(0, (x - sp.headX[0]) / (sp.headX[1] - sp.headX[0])))); kind.push(0);
+    bake.push(Math.pow(Math.max(0.08, 1 - occ), 1.1), sp.mouth ? sp.mouth(x, y, z, nx, ny) : 0, Math.min(1, Math.max(0, (x - sp.headX[0]) / (sp.headX[1] - sp.headX[0])))); const hz = sp.horny ? sp.horny(x, y, z, nx, ny) : 0; kind.push(hz); if (hz > 0) { bake[bake.length - 3] *= sp.hornTone ?? 0.5; bake[bake.length - 2] = 0.25; }
     // 가까운 덩어리의 뼈를 섞는다
     w.fill(0); const side = z < 0 ? 'L' : 'R', az = Math.abs(z); let m = 9, chain = 0;
     const ds = l.map((p) => (p.sub ? 9 : prim(p, x, y, az))); for (const q of ds) if (q < m) m = q;
