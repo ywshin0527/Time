@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>공룡 나무집</title>
+<meta name="claude:search" content="거대한 나무 위 은신처에서 공룡과 싸우고, 길들이고, 타는 1인칭 3D 생존 게임. 낮에는 숲을 탐험하고 밤에는 몰려오는 공룡에게서 나무집을 지킨다. 총은 부품 조합으로 끝없이 나온다. WebGPU와 Three.js로 만들었다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{
+"three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+"three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="scope"></div>
+<div id="hurt"></div>
+<div id="hud">
+  <div id="from"><i></i></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="mark"></div>
+  <div id="loadwrap"><i id="loadbar"></i></div>
+  <div id="marks"></div>
+  <div id="nums"></div>
+  <div id="top">
+    <div class="line"><b id="day"></b><span id="clock"></span></div>
+    <div class="meter sun"><i id="phase"></i></div>
+    <div class="line small"><span>나무집</span><span id="tree"></span></div>
+    <div class="meter tree"><i id="treebar"></i></div>
+  </div>
+  <div id="focus"><b id="fname"></b><div class="meter red"><i id="fhp"></i></div><div class="meter blue"><i id="ftor"></i></div></div>
+  <div id="res"></div>
+  <ul id="allies"></ul>
+  <div id="feed"></div>
+  <div id="toast" role="status"></div>
+  <div id="big"></div>
+  <div id="tame"><b id="tn"></b><div class="track"><i id="zone"></i><i id="needle"></i></div><span>바늘이 초록 칸에 올 때 <em class="mouse">E</em><em class="touch">E 버튼</em></span></div>
+  <div id="prompt"><kbd>E</kbd><span></span></div>
+  <div id="life"><span id="hp"></span><div class="meter red"><i id="hpbar"></i></div></div>
+  <div id="arms"><div id="gun"></div><div id="ammo"></div><div id="slots"></div></div>
+  <div id="pad">
+    <button data-key="aim">조준</button><button data-key="Space">점프</button><button data-key="KeyR">장전</button>
+    <button data-key="KeyE">E</button><button data-key="fire" class="fire">쏘기</button><button data-key="KeyV">물기</button>
+    <button data-key="KeyB">만들기</button><button data-key="KeyQ">명령</button><button data-key="KeyP">멈춤</button>
+  </div>
+</div>
+<div id="stick"><i></i></div>
+<div id="fps"></div>
+<section id="intro">
+  <h1>공룡 나무집</h1>
+  <p id="note"><span class="mouse">낮에는 모으고 길들이고, 밤에는 나무집을 지키세요. WASD로 걷고, 클릭으로 공격하고, E로 길들여요.</span><span class="touch">낮에는 모으고 길들이고, 밤에는 나무집을 지키세요. 왼쪽을 밀어 걷고, 오른쪽을 밀어 둘러봐요.</span></p>
+  <div class="row"><button id="start" disabled>공룡을 깨우는 중…</button><button id="again" hidden>처음부터</button><span id="best"></span></div>
+</section>
+<div id="modal"></div>
+<div id="bar"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
